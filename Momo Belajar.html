@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Momo Belajar</title>
+<meta name="claude:search" content="Momo Belajar, aplikasi belajar interaktif berbahasa Indonesia dengan maskot monyet. Latihan Matematika SMA/MA per bab dan soal USP, 5 soal acak, tiga level, dengan kombo dan umpan balik langsung, buat kuis sendiri, buka tabel matematika dan gudang rumus, serta pantau statistik dan streak. Bergaya permainan 3D bertombol tebal, mirip aplikasi seperti Duolingo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Poppins:wght@500;700;800&family=Lexend:wght@400;700;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#131f24;--card:#1c2b32;--line:#3a4a54;--tx:#f1f7fb;--mut:#9fb0ba;--acc:#58cc02;--dk:#3e8e00;--on:#0d2204;--gb:#213a1d;--gt:#8fe04a;--rb:#3d2227;--rt:#ff8a8a;--f:Nunito,sans-serif}
+:root[data-skin=terang]{color-scheme:light;--bg:#f3f7fa;--card:#fff;--line:#cbd7e0;--tx:#1d2b34;--mut:#536772;--gb:#dcfcc3;--gt:#2f6b00;--rb:#ffe1e2;--rt:#a81d22}
+:root[data-skin=ungu]{--bg:#191130;--card:#271c49;--line:#4d3b85;--acc:#c08bff;--dk:#7f4ccc;--on:#1c0a35}
+:root[data-skin=samudra]{--bg:#07202f;--card:#0e3045;--line:#27607f;--acc:#35c6ff;--dk:#1383b4;--on:#04202e}
+:root[data-font=geo]{--f:Poppins,sans-serif}
+:root[data-font=baca]{--f:Lexend,Verdana,sans-serif;letter-spacing:.04em;word-spacing:.12em}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:600 16px/1.5 var(--f)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+small{color:var(--mut)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:10px;align-items:center;padding:8px 16px 12px;border-bottom:2px solid var(--line)}
+header b{flex:1;font-weight:900}
+main{max-width:720px;margin:auto;padding:22px 16px 130px}
+
+/* Tombol & kartu 3D */
+.b{background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:10px 14px;font-weight:800;cursor:pointer}
+.b:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.b.on{border-color:var(--acc);box-shadow:0 5px 0 var(--dk)}
+.b.p{background:var(--acc);border-color:var(--acc);box-shadow:0 5px 0 var(--dk);color:var(--on)}
+.b.d{background:#ff4b4b;border-color:#ff4b4b;box-shadow:0 5px 0 #a82b2b;color:#220404}
+.full{display:block;width:100%}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:14px;margin-bottom:20px}
+.ic{flex:none;display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:27px;background:linear-gradient(160deg,#fff7,#fff0 55%),var(--c);box-shadow:inset 0 -4px 0 #0003,0 4px 0 #0004}
+
+/* Tata letak */
+.row{display:flex;gap:12px;align-items:center}
+.isi{flex:1;min-width:0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin-bottom:24px}
+.grid .card{margin:0;text-align:center}
+.tile{display:grid;justify-items:center;gap:8px}
+.big{font-size:26px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 20px}
+.talk{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.bubble{flex:1;min-width:0;border:2px solid var(--line);border-radius:20px;padding:14px;font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.monyet{flex:none;filter:drop-shadow(0 6px 0 #0004)}
+.m{fill:none;stroke:#5a2b17;stroke-width:4;stroke-linecap:round}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(#fff0 20%,#fff6 20% 40%,#fff0 40%),#ff9600;transition:width .3s}
+.banner{background:#ce82ff;color:#25093d;border-radius:20px;box-shadow:0 6px 0 #9550c4;padding:14px 18px;margin:8px 0 28px;font-weight:900}
+.path{display:grid;justify-items:center;gap:24px}
+.node{background:none;border:0;display:grid;justify-items:center;gap:14px;font-weight:800;cursor:pointer;transform:translateX(var(--x))}
+.node span{width:88px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:linear-gradient(160deg,#fff7,#fff0 55%),var(--c);box-shadow:0 9px 0 color-mix(in srgb,var(--c),#000 35%)}
+.node:active span{transform:translateY(6px);box-shadow:0 3px 0 color-mix(in srgb,var(--c),#000 35%)}
+.week{display:flex;justify-content:space-around;text-align:center;gap:4px}
+.week>span{display:grid;justify-items:center;gap:8px}
+.off{filter:grayscale(1);opacity:.4}
+input:not([type=radio]),select{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+input[type=radio]{flex:none;width:22px;height:22px;accent-color:var(--acc)}
+label.row{margin-bottom:10px}
+label.row input{margin:0}
+summary{cursor:pointer;font-weight:900}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;text-align:center}
+th,td{border:1px solid var(--line);padding:6px 9px;white-space:nowrap}
+.rm{font-size:20px;font-weight:900;overflow-wrap:anywhere}
+dialog{width:min(460px,92vw);max-height:85vh;background:var(--card);color:var(--tx);border:2px solid var(--line);border-radius:24px;padding:18px}
+dialog::backdrop{background:#000a}
+
+/* Navigasi: bawah di HP, samping di desktop */
+nav{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line)}
+@media(min-width:800px){body{padding-left:210px}nav{top:0;right:auto;width:210px;grid-template-columns:1fr;align-content:start;gap:18px;padding-top:calc(24px + env(safe-area-inset-top,0px));border:0;border-right:2px solid var(--line)}}
+
+/* Sesi latihan */
+#ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
+#ov[hidden]{display:none}
+.wrap{flex:1;width:100%;max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px 24px}
+.hasil{text-align:center}
+.x{background:none;border:0;font-size:28px;color:var(--mut);cursor:pointer}
+.combo{color:#ff9600;font-weight:900;text-align:center;font-size:14px}
+.opts{display:grid;gap:16px}
+.opts .b{padding:16px;overflow-wrap:anywhere}
+.opts .b.ya{background:var(--gb);color:var(--gt);border-color:var(--gt);box-shadow:0 5px 0 var(--gt)}
+.opts .b.tidak{background:var(--rb);color:var(--rt);border-color:var(--rt);box-shadow:0 5px 0 var(--rt)}
+.fb{position:sticky;bottom:0;padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.fb>*{max-width:600px;margin:0 auto 12px}
+.fb.ya{background:var(--gb);color:var(--gt)}
+.fb.tidak{background:var(--rb);color:var(--rt)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <radialGradient id="br" cx=".35" cy=".3" r=".8"><stop stop-color="#d0925a"/><stop offset="1" stop-color="#6f3f22"/></radialGradient>
+  <radialGradient id="sk" cx=".4" cy=".3" r=".8"><stop stop-color="#ffe9cd"/><stop offset="1" stop-color="#efb784"/></radialGradient>
+</svg>
+<header><span id="logo"></span><b>Momo Belajar</b><span id="hs"></span><button class="b" data-a="set" aria-label="Pengaturan">⚙️</button></header>
+<main id="v"></main>
+<nav>
+  <button class="b" data-a="go:home">🏠<br>Home</button>
+  <button class="b" data-a="go:latih">🎮<br>Latihan</button>
+  <button class="b" data-a="go:stat">📊<br>Statistik</button>
+</nav>
+<div id="ov" hidden></div>
+<dialog id="dlg"></dialog>
+
+<script>
+/* ===== Kurikulum: [nama, ikon, rumus, soal dasar, soal penerapan]. Soal: [tanya, jawaban, pembahasan, pengecoh?] ===== */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)];
+const sp=n=>[...String(n)].map(c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+const LG=[['“Semua siswa hadir”','Ada siswa yang tidak hadir','Semua siswa tidak hadir','Ada siswa yang hadir'],['“Ada bilangan prima genap”','Semua bilangan prima tidak genap','Ada bilangan prima ganjil','Semua bilangan prima genap'],['“Semua burung bisa terbang”','Ada burung yang tidak bisa terbang','Semua burung tidak bisa terbang','Ada burung yang bisa terbang']];
+const BAB=[
+['Eksponen','⚡','aᵐ·aⁿ = aᵐ⁺ⁿ ; (aᵐ)ⁿ = aᵐⁿ ; a⁻ⁿ = 1/aⁿ ; ⁿ√aᵐ = a^(m/n). Jika aᶠ = aᵍ, maka f = g',
+(a=R(2,6),m=R(2,7),n=R(2,7))=>[`${a}${sp(m)} × ${a}${sp(n)} = ${a}ˣ, x = …`,m+n,'aᵐ·aⁿ = aᵐ⁺ⁿ'],
+(x=R(2,6),k=R(1,3))=>[`2^(x+${k}) = ${2**(x+k)}, x = …`,x,`${2**(x+k)} = 2${sp(x+k)}`]],
+['Logaritma','🪵','ᵃlog bc = ᵃlog b + ᵃlog c ; ᵃlog b/c = ᵃlog b − ᵃlog c ; ᵃlog bⁿ = n·ᵃlog b',
+(b=R(2,5),n=R(2,4))=>[`${sp(b)}log ${b**n} = …`,n,`${b}${sp(n)} = ${b**n}`],
+(b=R(2,6),k=R(1,9))=>[`${sp(b)}log (x − ${k}) = 2, x = …`,b*b+k,`x − ${k} = ${b}²`]],
+['Persamaan Kuadrat','🎯','ax²+bx+c = 0 ; x = (−b ± √D)/2a ; D = b²−4ac ; x₁+x₂ = −b/a ; x₁x₂ = c/a',
+(p=R(1,9),q=R(1,9))=>[`Jumlah akar x² − ${p+q}x + ${p*q} = 0 adalah …`,p+q,'x₁+x₂ = −b/a'],
+(p=R(1,5),q=R(6,12))=>[`Akar terbesar x² − ${p+q}x + ${p*q} = 0 adalah …`,q,`(x−${p})(x−${q}) = 0`]],
+['Fungsi Kuadrat','📈','f(x) = ax²+bx+c ; sumbu simetri x = −b/2a ; nilai ekstrem −D/4a',
+(h=R(1,9),c=R(1,9))=>[`Sumbu simetri y = x² − ${2*h}x + ${c} adalah x = …`,h,'x = −b/2a'],
+(h=R(1,6),k=R(1,9))=>[`Nilai minimum y = x² − ${2*h}x + ${h*h+k} adalah …`,k,`y = (x−${h})² + ${k}`]],
+['Pertidaksamaan','⚖️','Kali/bagi bilangan negatif membalik tanda ; |x| < a ⇔ −a < x < a ; bentuk akar: syarat dalam akar ≥ 0',
+(a=R(2,6),x=R(2,12))=>[`${a}x < ${a*x}. Bilangan bulat x terbesar = …`,x-1,`x < ${x}`],
+(a=R(1,9),r=R(2,7))=>[`Banyak bilangan bulat x dengan |x − ${a}| ≤ ${r} adalah …`,2*r+1,`${a-r} ≤ x ≤ ${a+r}`]],
+['Sistem Persamaan','🔗','SPLDV/SPLTV: eliminasi dan substitusi ; linear-kuadrat: substitusikan y, lalu periksa D',
+(x=R(5,12),y=R(1,4))=>[`x + y = ${x+y} dan x − y = ${x-y}. x = …`,x,'Jumlahkan kedua persamaan'],
+(x=R(2,9),y=R(2,9))=>[`2x + 3y = ${2*x+3*y} dan x + y = ${x+y}. y = …`,y,'Kurangkan dengan 2 × persamaan kedua']],
+['Suku Banyak','🧩','Teorema sisa: P(x) : (x−k) bersisa P(k) ; faktor jika P(k) = 0 ; akar derajat 3: Σx = −b/a, x₁x₂x₃ = −d/a',
+(a=R(2,9),k=R(1,4))=>[`P(x) = x³ + ${a}x − 1. P(${k}) = …`,k**3+a*k-1,'Substitusi nilai x'],
+(a=R(1,6),k=R(1,5),c=R(1,9))=>[`Sisa x² + ${a}x + ${c} dibagi (x − ${k}) adalah …`,k*k+a*k+c,'Sisa = P(k)']],
+['Fungsi','🔁','(f∘g)(x) = f(g(x)) ; f(x) = ax+b → f⁻¹(x) = (x−b)/a',
+(a=R(2,5),b=R(1,9),x=R(1,6))=>[`f(x) = ${a}x + ${b}, g(x) = x². (f∘g)(${x}) = …`,a*x*x+b,'Hitung g(x), lalu f'],
+(a=R(2,5),b=R(1,9),x=R(2,9))=>[`f(x) = ${a}x + ${b}. f⁻¹(${a*x+b}) = …`,x,'Selesaikan f(x) = nilai itu']],
+['Program Linear','🗺️','Gambar daerah himpunan penyelesaian, uji titik pojok pada fungsi objektif f = ax+by',
+(a=R(2,6),b=R(2,6),x=R(1,8),y=R(1,8))=>[`f(x,y) = ${a}x + ${b}y. f(${x}, ${y}) = …`,a*x+b*y,'Substitusi titik'],
+(n=R(5,15),a=R(4,7),b=R(2,3))=>[`Maksimum ${a}x + ${b}y dengan x+y ≤ ${n}, x ≥ 0, y ≥ 0 adalah …`,a*n,`Maksimum di titik (${n}, 0)`]],
+['Matriks','🔢','det[[a,b],[c,d]] = ad−bc ; A⁻¹ = (1/det)[[d,−b],[−c,a]] ; (AB)ᵀ = BᵀAᵀ ; det AB = det A · det B',
+(a=R(2,9),b=R(1,5),c=R(1,5),d=R(2,9))=>[`Determinan [[${a}, ${b}], [${c}, ${d}]] = …`,a*d-b*c,'ad − bc'],
+(a=R(1,6),b=R(1,6),c=R(1,6),d=R(1,6))=>[`A = [[${a}, ${b}], [0, 1]], B = [[${c}, 0], [${d}, 1]]. Elemen baris 1 kolom 1 dari AB = …`,a*c+b*d,'Baris × kolom']],
+['Vektor','🧭','a·b = a₁b₁+a₂b₂+a₃b₃ = |a||b| cos θ ; proyeksi a pada b = (a·b/|b|²) b ; p = (m·b + n·a)/(m+n)',
+(a=R(1,8),b=R(1,8),c=R(1,8),d=R(1,8))=>[`(${a}, ${b}) · (${c}, ${d}) = …`,a*c+b*d,'a₁b₁ + a₂b₂'],
+(k=R(1,12))=>[`Panjang vektor (${k}, ${2*k}, ${2*k}) = …`,3*k,'√(x²+y²+z²)']],
+['Barisan dan Deret','🪜','Uₙ = a+(n−1)b ; Sₙ = n(a+Uₙ)/2 ; Uₙ = arⁿ⁻¹ ; S∞ = a/(1−r), |r|<1 ; majemuk M(1+i)ⁿ',
+(a=R(1,9),b=R(2,7),n=R(6,15))=>[`Suku ke-${n} dari ${a}, ${a+b}, ${a+2*b}, … adalah …`,a+(n-1)*b,'a + (n−1)b'],
+(a=R(1,5),r=R(2,3),n=R(3,5))=>[`Jumlah ${n} suku pertama deret geometri a = ${a}, r = ${r} adalah …`,a*(r**n-1)/(r-1),'a(rⁿ−1)/(r−1)']],
+['Logika Matematika','💡','p→q ≡ ~q→~p ≡ ~p∨q ; ~(p→q) ≡ p∧~q ; ~∀ = ∃~ ; induksi: benar n=1, lalu k ⇒ k+1',
+(v=P(LG))=>[`Ingkaran ${v[0]} adalah …`,v[1],'Ingkaran “semua” adalah “ada yang tidak”, dan sebaliknya',[v[2],v[3]]],
+(t=P([['Konvers','q → p'],['Invers','~p → ~q'],['Kontraposisi','~q → ~p']]))=>[`${t[0]} dari p → q adalah …`,t[1],'Tukar dan/atau ingkarkan',['q → p','~p → ~q','~q → ~p','p → ~q'].filter(x=>x!=t[1])]],
+['Limit Fungsi','🔍','lim (x²−a²)/(x−a) = 2a ; lim x→0 sin ax/bx = a/b ; lim x→0 tan ax/bx = a/b',
+(a=R(1,12))=>[`lim x→${a} (x² − ${a*a})/(x − ${a}) = …`,2*a,'Faktorkan (x−a)(x+a)'],
+(a=R(2,15))=>[`lim x→0 (sin ${a}x)/x = …`,a,'lim (sin ax)/x = a']],
+['Turunan','🚀','(axⁿ)′ = anxⁿ⁻¹ ; (uv)′ = u′v+uv′ ; (sin x)′ = cos x ; (cos x)′ = −sin x ; stasioner f′ = 0',
+(a=R(2,6),n=R(2,4),x=R(1,3))=>[`f(x) = ${a}x${sp(n)}. f′(${x}) = …`,a*n*x**(n-1),'f′(x) = anxⁿ⁻¹'],
+(h=R(1,12))=>[`f(x) = x² − ${2*h}x + 3 stasioner saat x = …`,h,'f′(x) = 0']],
+['Integral','∫','∫xⁿdx = xⁿ⁺¹/(n+1)+C ; ∫u dv = uv−∫v du ; L = ∫(atas−bawah)dx ; V = π∫y²dx',
+(k=R(1,6),b=R(2,6))=>[`∫₀${sp(b)} ${2*k}x dx = …`,k*b*b,`F(x) = ${k}x²`],
+(k=R(1,4),b=R(2,5),c=R(1,6))=>[`Luas di bawah y = ${2*k}x + ${c} dari x = 0 sampai ${b} = …`,k*b*b+c*b,'L = ∫y dx']],
+['Trigonometri','📐','sin²α+cos²α = 1 ; a/sin A = b/sin B ; a² = b²+c²−2bc cos A ; L = ½ab sin C ; sin 2α = 2 sin α cos α',
+(t=P([['sin 30°','½'],['cos 60°','½'],['tan 45°','1'],['sin 90°','1'],['cos 180°','−1'],['sin 60°','½√3'],['cos 45°','½√2']]))=>[`${t[0]} = …`,t[1],'Lihat tabel sudut istimewa',['0','½','1','−1','½√2','½√3'].filter(x=>x!=t[1])],
+(k=R(1,8))=>[`Segitiga: a = ${4*k}, b = ${5*k}, ∠C = 30°. Luas = …`,5*k*k,'½ab sin C']],
+['Dimensi Tiga','🧊','Kubus rusuk s: diagonal sisi s√2, diagonal ruang s√3 ; jarak/sudut: cari garis tegak lurus atau proyeksinya',
+(s=R(2,15))=>[`Kubus rusuk ${s}. Panjang diagonal ruang = …`,`${s}√3`,'s√3',[`${s}√2`,`${2*s}`,`${3*s}`]],
+(s=R(2,12))=>[`Kubus ABCD.EFGH rusuk ${2*s}. Jarak A ke bidang BDHF = …`,`${s}√2`,'Setengah diagonal AC',[`${s}√3`,`${2*s}√2`,`${2*s}`]]],
+['Transformasi','🪞','Translasi (x+a, y+b) ; refleksi sumbu-x (x,−y) ; rotasi 90° (−y,x) ; dilatasi (kx,ky) ; luas bayangan = |det M|·L',
+(x=R(1,9),y=R(1,9),a=R(1,9))=>[`(${x}, ${y}) digeser T(${a}, 2). Absis bayangan = …`,x+a,'x′ = x + a'],
+(L=R(3,15),k=R(2,4))=>[`Bangun seluas ${L} didilatasi faktor ${k}. Luas bayangan = …`,L*k*k,'k² × L']],
+['Irisan Kerucut','⭕','Lingkaran (x−a)²+(y−b)² = r² ; parabola y² = 4px ; elips x²/a²+y²/b² = 1 ; hiperbola x²/a²−y²/b² = 1',
+(r=R(2,15))=>[`Jari-jari lingkaran x² + y² = ${r*r} adalah …`,r,'x² + y² = r²'],
+(p=R(1,12))=>[`Absis fokus parabola y² = ${4*p}x adalah …`,p,'Fokus (p, 0)']],
+['Statistika','📊','x̄ = Σfx/Σf ; Me = tb+((n/2−F)/f)p ; Mo = tb+(d₁/(d₁+d₂))p ; QR = Q3−Q1 ; ragam = Σ(x−x̄)²/n',
+(m=R(5,20),d=R(1,4))=>[`Rata-rata ${m-d}, ${m}, ${m+d}, ${m+2}, ${m-2} = …`,m,'Jumlah ÷ banyak data'],
+(a=R(1,9),d=R(2,6))=>[`Data: ${[0,1,2,3,4,5,6].map(i=>a+i*d).join(', ')}. Q3 − Q1 = …`,4*d,'Q1 data ke-2, Q3 data ke-6']],
+['Peluang','🎲','nPr = n!/(n−r)! ; nCr = n!/(r!(n−r)!) ; siklis (n−1)! ; P(A∪B) = P(A)+P(B)−P(A∩B) ; P(A|B) = P(A∩B)/P(B)',
+(n=R(4,12))=>[`Banyak kombinasi 2 dari ${n} objek = …`,n*(n-1)/2,'n(n−1)/2'],
+(n=R(4,8))=>[`Banyak cara ${n} orang duduk melingkar = …`,[1,1,2,6,24,120,720,5040][n-1],'(n−1)!']],
+['Distribusi Peluang','🔔','Binomial P(X=x) = nCx pˣqⁿ⁻ˣ ; μ = np ; σ² = npq ; normal baku Z = (x−μ)/σ',
+(n=P([10,20,30,40,50]),p=P([2,4,5]))=>[`Binomial n = ${n}, p = 0,${p}. Rata-rata = …`,n*p/10,'μ = np'],
+(m=P([50,60,70]),d=P([4,5,10]),z=P([-2,-1,1,2,3]))=>[`Distribusi normal μ = ${m}, σ = ${d}. Nilai Z untuk x = ${m+z*d} adalah …`,z,'Z = (x−μ)/σ']]
+];
+const WARNA=['#58cc02','#1cb0f6','#ff9600','#ce82ff','#ff6b9d'];
+const U=BAB.map((b,i)=>['b'+i,`Bab ${i+1}: ${b[0]}`,b[1],WARNA[i%5],[b[3],b[4]],b[2]]);
+const F=U.map(u=>[u[1],'Rumus inti',u[5]]);
+const LV=['Dasar','Menengah','Tantangan'];
+const fmt=x=>String(x).replace(/^-/,'−');
+
+/* Level 1: konsep. Level 2: penerapan. Level 3: isian singkat, 2 dari 5 soal dari bab lain. */
+function racik(id){
+ const L=S.lvl,qs=[],ada={};
+ for(let n=0;qs.length<5&&n<300;n++){
+  const u=id=='usp'||(L==3&&qs.length>2)?P(U):U.find(x=>x[0]==id);
+  const g=id=='usp'?R(0,1):L==1?0:1;
+  const [q,a,e,d]=u[4][n<40?g:R(0,1)]();
+  if(ada[q])continue;ada[q]=1;
+  const num=typeof a=='number',j=fmt(a);
+  const lain=d||shuf([...new Set([a+1,a-1,a+2,a-2,a*2,a+10])].filter(x=>x!==a)).slice(0,3).map(fmt);
+  const t=num&&L==3?'isi':P(num?['pg','pg','bs','isi']:['pg','pg','bs']);
+  const s={q,a:j,e,t,o:[j,...lain],b:u[0]};
+  if(t=='bs'){const v=Math.random()<.5?j:P(lain);s.q=`${q}\nBenar atau salah: jawabannya ${v}`;s.a=v===j?'Benar':'Salah';s.o=['Benar','Salah'];s.e=`Jawaban: ${j}. ${e}`}
+  qs.push(s);
+ }
+ return shuf(qs);
+}
+
+/* ===== Penyimpanan & alat bantu ===== */
+let S={xp:0,tot:0,ok:0,st:0,best:0,last:'',frz:2,tgt:5,off:0,day:{},per:{},kuis:[],ses:0,lvl:1,lv:{},skin:'gelap',font:'bulat'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('momo')))}catch(e){}
+const save=()=>{try{localStorage.setItem('momo',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const ic=(e,c)=>`<span class="ic" style="--c:${c}">${e}</span>`;
+const add=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv')};
+const today=()=>add(new Date().toLocaleDateString('sv'),S.off);
+const hariIni=()=>S.day[today()]?.n||0;
+
+/* ===== Maskot Momo (mood: senang, biasa, sedih) ===== */
+function monyet(mood,size){
+ const mulut={
+  senang:'<path d="M43 78q17 24 34 0z" fill="#7a2e22"/><path d="M52 87q8-6 16 0q-8 7-16 0" fill="#ff7d86"/>',
+  biasa:'<path class="m" d="M47 80q13 12 26 0"/>',
+  sedih:'<path class="m" d="M48 87q12-11 24 0"/>'}[mood];
+ return `<svg class="monyet" width="${size}" viewBox="0 0 120 112" role="img" aria-label="Momo si monyet">
+ <g fill="url(#br)"><circle cx="18" cy="56" r="17"/><circle cx="102" cy="56" r="17"/></g>
+ <g fill="url(#sk)"><circle cx="16" cy="56" r="9"/><circle cx="104" cy="56" r="9"/></g>
+ <path fill="url(#br)" d="M48 14q10-18 24-2q-10-2-9 6z"/><circle cx="60" cy="56" r="46" fill="url(#br)"/>
+ <path fill="url(#sk)" d="M60 36C45 20 22 34 28 56C18 78 36 100 60 100S102 78 92 56C98 34 75 20 60 36Z"/>
+ <g fill="#33190d"><ellipse cx="45" cy="56" rx="7" ry="9"/><ellipse cx="75" cy="56" rx="7" ry="9"/></g>
+ <g fill="#fff"><circle cx="48" cy="52" r="3"/><circle cx="78" cy="52" r="3"/><ellipse cx="42" cy="22" rx="13" ry="6" opacity=".25"/></g>
+ <g fill="#ff6f7d" opacity=".45"><ellipse cx="34" cy="72" rx="8" ry="5"/><ellipse cx="86" cy="72" rx="8" ry="5"/></g>
+ <path fill="#8a4b2a" d="M54 69q6-5 12 0q-6 8-12 0"/>${mulut}</svg>`;
+}
+
+/* ===== Streak ===== */
+// Hari yang terlewat ditutup pelindung; kalau tidak cukup, streak kembali ke 0.
+function cek(){
+ const g=S.last?Math.round((Date.parse(today())-Date.parse(S.last))/864e5)-1:0;
+ if(g<1)return;
+ if(g<=S.frz){S.frz-=g;for(let i=1;i<=g;i++)S.day[add(S.last,i)]={n:0,f:1};S.last=add(S.last,g)}
+ else{S.st=0;S.last=''}
+ save();
+}
+function catat(ok){
+ cek();
+ const id=Q.qs[Q.i].b||Q.id,t=today(),d=S.day[t]||(S.day[t]={n:0}),p=S.per[id]||(S.per[id]={n:0,ok:0}),l=S.lv[S.lvl]||(S.lv[S.lvl]={n:0,ok:0});
+ d.n++;p.n++;l.n++;S.tot++;
+ if(ok){p.ok++;l.ok++;S.ok++;S.xp+=10;Q.ok++;Q.combo++}else Q.combo=0;
+ if(d.n>=S.tgt&&S.last!==t){S.st++;S.last=t;d.s=1;S.best=Math.max(S.best,S.st)}
+ save();
+}
+
+/* ===== Halaman ===== */
+let view='home',mode='main',kat='Semua',cari='',Q,draf={t:'',m:'',qs:[]};
+const kembali='<button class="b" data-a="go:home">← Kembali</button>';
+const baris=(id,e,c,judul,sub,x='')=>`<div class="card row">${ic(e,c)}<div class="isi"><b>${judul}</b><br><small>${sub}</small></div><button class="b p" data-a="main:${id}">Mulai</button>${x}</div>`;
+
+const pilihLevel=()=>`<div class="chips">${LV.map((n,i)=>`<button class="b ${S.lvl==i+1?'on':''}" data-a="lvl:${i+1}">Level ${i+1} ${n}</button>`).join('')}</div>`;
+const USP=`<button class="b p full" data-a="main:usp">🎓 Bank Soal USP (campuran)</button><br>`;
+const V={
+ home(){
+  const n=hariIni(),sisa=S.tgt-n;
+  return `<div class="talk">${monyet('senang',130)}<div class="bubble">Halo! Aku Momo 👋<br><small>${sisa>0?`Yuk, ${sisa} soal lagi untuk target hari ini.`:'Target hari ini tercapai. Keren!'}</small></div></div>
+  <div class="card row">${ic('🔥','#ff9600')}<div class="isi"><b>Streak ${S.st} hari</b><div class="bar"><i style="width:${Math.min(100,n/S.tgt*100)}%"></i></div><small>${n}/${S.tgt} soal hari ini · 🧊 ${S.frz} pelindung</small></div></div>
+  <div class="grid"><button class="b tile" data-a="go:tabel">${ic('📐','#1cb0f6')}Tabel Matematika</button><button class="b tile" data-a="go:rumus">${ic('📚','#ff9600')}Gudang Rumus</button></div>
+  ${pilihLevel()}${USP}<div class="banner">Matematika SMA/MA<br><small style="color:inherit">Pilih bab, dapat 5 soal acak</small></div>
+  <div class="path">${U.map((u,i)=>`<button class="node" style="--x:${[0,55,0,-55][i%4]}px" data-a="main:${u[0]}"><span style="--c:${u[3]}">${u[2]}</span>${u[1]}</button>`).join('')}</div>`;
+ },
+ tabel(){
+  // Nilai kuadran I, sisanya diturunkan lewat sudut relasi dan tanda kuadran
+  const B={0:['0','1','0'],30:['½','½√3','⅓√3'],45:['½√2','½√2','1'],60:['½√3','½','√3'],90:['1','0','tak terdefinisi']};
+  const sudut=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360].map(d=>{
+   let r=d%180;if(r>90)r=180-r;
+   const neg=[d>180&&d<360,d>90&&d<270,(d>90&&d<180)||(d>270&&d<360)];
+   return [d+'°',...B[r].map((x,i)=>neg[i]&&x!=='0'?'−'+x:x)];
+  });
+  const r10=[1,2,3,4,5,6,7,8,9,10],r15=[...r10,11,12,13,14,15];
+  const T=[
+   ['Sudut istimewa sin, cos, tan',['Sudut','sin','cos','tan'],sudut],
+   ['Perkalian 1–10',['×',...r10],r10.map(a=>[a,...r10.map(b=>a*b)])],
+   ['Pangkat dan akar',['n','n²','n³','√n'],r15.map(n=>[n,n*n,n**3,String(+Math.sqrt(n).toFixed(3)).replace('.',',')])],
+   ['Aturan dasar logaritma',['Bentuk','Hasil'],[['ᵃlog 1','0'],['ᵃlog a','1'],['ᵃlog bc','ᵃlog b + ᵃlog c'],['ᵃlog b/c','ᵃlog b − ᵃlog c'],['ᵃlog bⁿ','n·ᵃlog b']]],
+   ['Pecahan, desimal, persen',['Pecahan','Desimal','Persen'],[['½','0,5','50%'],['⅓','0,333…','33,3%'],['⅔','0,667','66,7%'],['¼','0,25','25%'],['¾','0,75','75%'],['⅕','0,2','20%'],['⅛','0,125','12,5%']]]
+  ];
+  return kembali+'<h2>Tabel Matematika</h2>'+T.map(([judul,h,rows],i)=>`<details class="card" ${i?'':'open'}><summary>${judul}</summary><div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((x,k)=>k?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table></div></details>`).join('');
+ },
+ rumus(){
+  return kembali+`<h2>Gudang Rumus</h2><input id="cari" placeholder="🔍 Cari rumus" aria-label="Cari rumus" value="${esc(cari)}"><select id="kat" aria-label="Filter bab">${['Semua',...F.map(f=>f[0])].map(k=>`<option ${k==kat?'selected':''}>${k}</option>`).join('')}</select><div id="daftar">${isiRumus()}</div>`;
+ },
+ latih(){
+  const tab=`<div class="duo"><button class="b ${mode=='main'?'on':''}" data-a="mode:main">🎯 Latihan Soal</button><button class="b ${mode=='buat'?'on':''}" data-a="mode:buat">🛠️ Buat Kuis</button></div>`;
+  if(mode=='buat')return tab+formKuis();
+  return tab+pilihLevel()+USP+U.map(u=>baris(u[0],u[2],u[3],u[1],'5 soal acak, Level '+S.lvl)).join('')+'<h3>Kuis buatanku</h3>'+
+   (S.kuis.map(k=>baris(k.id,'⭐','#ffc800',esc(k.t),esc(k.m||'Umum')+' · '+k.qs.length+' soal',`<button class="b" data-a="hapus:${k.id}" aria-label="Hapus kuis">🗑️</button>`)).join('')||'<p>Belum ada. Buat kuis pertamamu lewat “Buat Kuis”.</p>');
+ },
+ stat(){
+  const ak=S.tot?Math.round(S.ok/S.tot*100):0;
+  const kartu=[['✅','#ce82ff',S.ses,'sesi selesai'],['📝','#1cb0f6',S.tot,'soal terjawab'],['🎯','#58cc02',ak+'%','akurasi'],['⚡','#ffc800',S.xp,'XP'],['🔥','#ff9600',S.st,'hari streak (terbaik '+S.best+')']];
+  const piala=[['🥉','10 soal',S.tot>=10],['🥈','100 XP',S.xp>=100],['🏆','Streak 3 hari',S.best>=3]];
+  const minggu=[6,5,4,3,2,1,0].map(i=>{const d=add(today(),-i),h=S.day[d]||{};return `<span>${h.f?'🧊':h.s?'🔥':h.n?'✏️':'▫️'}<small>${new Date(d+'T12:00').toLocaleDateString('id',{weekday:'short'})}</small></span>`}).join('');
+  const topik=[...U.map(u=>[u[0],u[1]]),...S.kuis.map(k=>[k.id,'⭐ '+esc(k.t)])].map(([id,nama])=>{const p=S.per[id]||{n:0,ok:0},a=p.n?Math.round(p.ok/p.n*100):0;return `<p><b>${nama}</b> <small>${p.n} soal, ${a}% benar</small></p><div class="bar"><i style="width:${a}%"></i></div>`}).join('');
+  return `<div class="talk">${monyet(S.tot&&ak<50?'biasa':'senang',100)}<div class="bubble">${S.tot?'Ini kemajuan belajarmu!':'Belum ada data. Coba satu latihan dulu, yuk!'}</div></div>
+  <div class="grid">${kartu.map(([e,c,v,l])=>`<div class="card tile">${ic(e,c)}<b class="big">${v}</b><small>${l}</small></div>`).join('')}</div>
+  <h3>Piala</h3><div class="card week">${piala.map(([e,l,d])=>`<span class="${d?'':'off'}">${ic(e,'#ffc800')}<small>${l}</small></span>`).join('')}</div>
+  <h3>Riwayat streak 7 hari</h3><div class="card week">${minggu}</div>
+  <h3>Performa per level</h3><div class="card">${LV.map((n,i)=>{const p=S.lv[i+1]||{n:0,ok:0};return `<p><b>Level ${i+1} ${n}</b> <small>${p.n} soal, ${p.n?Math.round(p.ok/p.n*100):0}% benar</small></p>`}).join('')}</div><h3>Progres per bab dan kuis</h3><div class="card">${topik}</div>`;
+ }
+};
+function isiRumus(){
+ const t=cari.toLowerCase();
+ return F.filter(f=>(kat=='Semua'||f[0]==kat)&&f.join(' ').toLowerCase().includes(t))
+  .map(f=>`<div class="card"><small>${f[0]}</small><br><b>${f[1]}</b><div class="rm">${f[2]}</div></div>`).join('')||'<p>Rumus tidak ditemukan. Coba kata lain atau pilih “Semua”.</p>';
+}
+
+/* ===== Buat kuis ===== */
+const isiDraf=()=>draf.qs.map((s,i)=>`<div class="card row"><div class="isi"><b>${i+1}. ${esc(s.q)}</b><br><small>✓ ${esc(s.a)}</small></div><button class="b" data-a="buang:${i}" aria-label="Buang soal">✕</button></div>`).join('');
+function formKuis(){
+ return `<input id="jt" placeholder="Judul kuis" value="${esc(draf.t)}"><select id="mp" aria-label="Bab">${U.map(u=>`<option ${draf.m==u[1]?'selected':''}>${u[1]}</option>`).join('')}</select>${pilihLevel()}
+ <div class="card"><input id="tq" placeholder="Tulis pertanyaan">${['A','B','C','D'].map((h,i)=>`<label class="row"><input type="radio" name="k" value="${i}" ${i?'':'checked'} aria-label="Kunci ${h}"><input class="op" placeholder="Pilihan ${h}"></label>`).join('')}<input id="pb" placeholder="Pembahasan (opsional)"><p><small>Tandai lingkaran pada jawaban yang benar. Minimal 2 pilihan.</small></p><button class="b" data-a="tambah">＋ Tambah soal</button></div>
+ <div id="dl">${isiDraf()}</div><p id="msg" role="status"></p><button class="b p full" data-a="simpan">Simpan kuis</button>`;
+}
+function tambah(){
+ const t=$('tq').value.trim(),o=[...document.querySelectorAll('.op')].map(x=>x.value.trim()),k=+document.querySelector('[name=k]:checked').value;
+ const lain=o.filter((x,i)=>x&&i!=k);
+ if(!t||!o[k]||!lain.length){$('msg').textContent='Isi pertanyaan, jawaban benar, dan minimal 1 pilihan lain.';return false}
+ draf.qs.push({q:t,a:o[k],o:[o[k],...lain],e:$('pb').value.trim()});
+ document.querySelectorAll('#tq,.op,#pb').forEach(x=>x.value='');
+ $('dl').innerHTML=isiDraf();$('msg').textContent='Soal ditambahkan.';
+ return true;
+}
+
+/* ===== Sesi latihan ===== */
+function mulai(id){
+ const k=S.kuis.find(x=>x.id==id);
+ if(!k&&id!='usp'&&!U.some(u=>u[0]==id))return;
+ const qs=k?shuf(k.qs).slice(0,5).map(s=>Array.isArray(s)?{q:s[0],a:s[1],o:s.slice(1),e:''}:s):racik(id);
+ Q={id,qs,i:0,ok:0,combo:0};
+ $('ov').hidden=false;soal();
+}
+function soal(){
+ const s=Q.qs[Q.i],isi=s.t=='isi';Q.o=s.t=='bs'?s.o:shuf(s.o);Q.done=false;
+ $('ov').innerHTML=`<div class="wrap"><div class="row"><button class="x" data-a="tutup" aria-label="Tutup">✕</button><div class="isi"><div class="combo">${Q.combo>1?'KOMBO x'+Q.combo:'&nbsp;'}</div><div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div></div></div>
+ <h2>${isi?'Isi jawabanmu':'Pilih jawaban yang benar'}</h2><small>Soal ${Q.i+1} dari ${Q.qs.length}, Level ${S.lvl}</small><div class="talk">${monyet(Q.combo>1?'senang':'biasa',96)}<div class="bubble" style="white-space:pre-line">${esc(s.q)}</div></div>
+ <div class="opts">${isi?'<input id="jw" placeholder="Ketik angka" aria-label="Jawaban"><button class="b p" data-a="jawab:-1">Periksa</button>':Q.o.map((o,i)=>`<button class="b" data-a="jawab:${i}">${esc(o)}</button>`).join('')}</div></div><div id="fb" aria-live="polite"></div>`;
+ $('ov').scrollTop=0;
+}
+function jawab(i){
+ if(Q.done)return;
+ const s=Q.qs[Q.i],n=x=>Number(x.trim().replace('−','-').replace(',','.'));
+ let ok;
+ if(i<0){const v=$('jw').value;if(!v.trim())return;ok=n(v)===n(s.a);$('jw').disabled=true}else ok=Q.o[i]===s.a;
+ Q.done=true;catat(ok);
+ document.querySelectorAll('.opts .b').forEach((b,k)=>{if(i>=0){if(Q.o[k]===s.a)b.classList.add('ya');else if(k==i)b.classList.add('tidak')}b.disabled=true});
+ document.querySelector('.combo').innerHTML=Q.combo>1?'KOMBO x'+Q.combo:'&nbsp;';
+ document.querySelector('#ov .bar i').style.width=(Q.i+1)/Q.qs.length*100+'%';
+ $('fb').innerHTML=`<div class="fb ${ok?'ya':'tidak'}"><div class="row">${monyet(ok?'senang':'sedih',64)}<div class="isi"><b>${ok?'✔ Benar!':'✖ Kurang tepat. Jawaban: '+esc(s.a)}</b><br><small style="color:inherit">${esc(s.e||'')}</small></div></div><button class="b full ${ok?'p':'d'}" data-a="lanjut">Lanjutkan</button></div>`;
+ $('fb').querySelector('button').focus();
+}
+function selesai(){
+ const n=Q.qs.length,naik=Q.ok>=4&&S.lvl<3&&(Q.id=='usp'||U.some(u=>u[0]==Q.id));
+ S.ses++;if(naik)S.lvl++;save();
+ $('ov').innerHTML=`<div class="wrap hasil">${monyet(Q.ok*2>=n?'senang':'biasa',170)}<h2>Sesi selesai!</h2>${naik?`<p><b>Naik ke Level ${S.lvl}!</b></p>`:''}<div class="grid"><div class="card">🎯<br><b class="big">${Q.ok}/${n}</b><br>benar</div><div class="card">⚡<br><b class="big">+${Q.ok*10}</b><br>XP</div><div class="card">🔥<br><b class="big">${S.st}</b><br>hari</div></div><button class="b p full" data-a="main:${Q.id}">Mulai Sesi Baru (acak ulang)</button><p><button class="b full" data-a="tutup">Selesai</button></p></div>`;
+}
+
+/* ===== Tampilan & pengaturan ===== */
+function render(){
+ cek();
+ Object.assign(document.documentElement.dataset,{skin:S.skin,font:S.font});
+ $('hs').textContent=`🔥 ${S.st}  ⚡ ${S.xp}`;
+ $('v').innerHTML=V[view]();
+ const aktif=view=='tabel'||view=='rumus'?'home':view;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a=='go:'+aktif));
+}
+function atur(){
+ const pil=(k,list)=>list.map(([v,t])=>`<button class="b ${S[k]==v?'on':''}" data-a="${k}:${v}">${t}</button>`).join('');
+ $('dlg').innerHTML=`<h2>⚙️ Pengaturan</h2>
+ <h3>Tema</h3><div class="chips">${pil('skin',[['gelap','🌙 Gelap'],['terang','☀️ Terang'],['ungu','🍇 Ungu'],['samudra','🌊 Samudra']])}</div>
+ <h3>Model huruf</h3><div class="chips">${pil('font',[['bulat','Bulat'],['geo','Geometris'],['baca','Mudah dibaca']])}</div>
+ <h3>Streak</h3><p>🔥 ${S.st} hari (terbaik ${S.best}), 🧊 ${S.frz} pelindung<br>Hari ini ${hariIni()}/${S.tgt} soal<br><small>Tanggal di aplikasi: ${today()}</small></p>
+ <label>Target harian (soal)<select id="tg">${[3,5,10,20].map(n=>`<option ${n==S.tgt?'selected':''}>${n}</option>`).join('')}</select></label>
+ <div class="chips"><button class="b" data-a="lewat">⏭️ Simulasi 1 hari berlalu</button><button class="b" data-a="beku">🧊 Tambah pelindung</button><button class="b" data-a="reset">♻️ Reset streak</button></div>
+ <button class="b p full" data-a="tutupset">Tutup</button>`;
+}
+const segarkan=()=>{save();render();atur()};
+// Ketuk dua kali untuk tindakan yang menghapus data
+const yakin=b=>{if(b.dataset.y)return true;b.dataset.y=1;b.textContent='Yakin?';return false};
+
+const A={
+ go:v=>{view=v;render();scrollTo(0,0)},
+ mode:m=>{mode=m;render()},
+ kat:k=>{kat=k;render()},
+ main:mulai,jawab,tambah,lvl:v=>{S.lvl=+v;save();render()},
+ lanjut:()=>{++Q.i<Q.qs.length?soal():selesai()},
+ tutup:()=>{$('ov').hidden=true;render()},
+ buang:i=>{draf.qs.splice(i,1);$('dl').innerHTML=isiDraf()},
+ simpan:()=>{
+  if($('tq').value.trim()&&!tambah())return;
+  if(!draf.t.trim()||!draf.qs.length){$('msg').textContent='Beri judul dan tambahkan minimal 1 soal.';return}
+  S.kuis.push({id:'k'+Date.now(),t:draf.t.trim(),m:(draf.m||U[0][1])+', Level '+S.lvl,qs:draf.qs});
+  draf={t:'',m:'',qs:[]};mode='main';save();render();
+ },
+ hapus:(id,b)=>{if(!yakin(b))return;S.kuis=S.kuis.filter(k=>k.id!=id);delete S.per[id];save();render()},
+ set:()=>{atur();$('dlg').showModal()},
+ tutupset:()=>$('dlg').close(),
+ skin:v=>{S.skin=v;segarkan()},
+ font:v=>{S.font=v;segarkan()},
+ lewat:()=>{S.off++;cek();segarkan()},
+ beku:()=>{S.frz++;segarkan()},
+ reset:(_,b)=>{if(!yakin(b))return;Object.assign(S,{st:0,last:'',off:0,day:{},frz:2});segarkan()}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const [aksi,nilai]=b.dataset.a.split(':');A[aksi](nilai,b);
+});
+document.addEventListener('input',e=>{
+ const {id,value}=e.target;
+ if(id=='cari'){cari=value;$('daftar').innerHTML=isiRumus()}
+ if(id=='jt')draf.t=value;
+ if(id=='mp')draf.m=value;
+ if(id=='kat'){kat=value;$('daftar').innerHTML=isiRumus()}
+ if(id=='tg'){S.tgt=+value;segarkan()}
+});
+$('logo').innerHTML=monyet('senang',42);
+render();
+</script>
+</body>
+</html>
